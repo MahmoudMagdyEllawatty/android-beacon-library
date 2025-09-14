@@ -105,15 +105,14 @@ public class RangedBeacon implements Serializable {
     private RssiFilter getFilter() {
         if (mFilter == null) {
             // Use custom RSSI filter
-            if (BeaconManager.getRssiFilterImplClass() != null) {
-                try {
-                    mFilter = (RssiFilter) BeaconManager.getRssiFilterImplClass().newInstance();
-                } catch (Exception e) {
-                    LogManager.e(TAG, "Failed with exception %s", e.toString());
-                    LogManager.e(TAG, "Could not construct class %s", BeaconManager.getRssiFilterImplClass().getName());
-                    LogManager.e(TAG, "Will default to RunningAverageRssiFilter");
-                }
+            try {
+                // استخدم RunningAverageRssiFilter بشكل مباشر
+                mFilter = new RunningAverageRssiFilter();
+            } catch (Exception e) {
+                LogManager.e(TAG, "Failed creating default RssiFilter: %s", e.toString());
+                mFilter = null; // أو تقدر تعمل fallback تاني حسب احتياجك
             }
+
             if (mFilter == null) {
                 // Use default rssi filter
                 mFilter = new RunningAverageRssiFilter();
